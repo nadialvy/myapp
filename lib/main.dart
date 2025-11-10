@@ -1,7 +1,6 @@
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 void main() => runApp(const NadiaApp());
 
@@ -10,8 +9,6 @@ class NadiaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = GoogleFonts.poppinsTextTheme(Theme.of(context).textTheme);
-
     return MaterialApp(
       title: 'Nadia Lovely - Profile',
       debugShowCheckedModeBanner: false,
@@ -19,15 +16,13 @@ class NadiaApp extends StatelessWidget {
         brightness: Brightness.light,
         scaffoldBackgroundColor: const Color(0xFFF7F7F7),
         useMaterial3: true,
-        fontFamily: GoogleFonts.poppins().fontFamily,
-        textTheme: base.copyWith(
-          displayMedium: base.displayMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-          titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-          bodyLarge: base.bodyLarge?.copyWith(height: 1.35),
-          bodyMedium: base.bodyMedium?.copyWith(height: 1.35),
+        textTheme: GoogleFonts.poppinsTextTheme(Theme.of(context).textTheme)
+            .copyWith(
+          displayMedium: const TextStyle(fontWeight: FontWeight.w700),
+          titleLarge: const TextStyle(fontWeight: FontWeight.w700),
+          titleMedium: const TextStyle(fontWeight: FontWeight.w600),
+          bodyLarge: const TextStyle(height: 1.35),
+          bodyMedium: const TextStyle(height: 1.35),
         ),
       ),
       home: const NadiaHome(),
@@ -35,16 +30,14 @@ class NadiaApp extends StatelessWidget {
   }
 }
 
-class NadiaHome extends StatelessWidget {
+class NadiaHome extends StatefulWidget {
   const NadiaHome({super.key});
 
-  Future<void> _launchURL(String url) async {
-    final Uri uri = Uri.parse(url);
-    if (!await launchUrl(uri)) {
-      throw Exception('Could not launch $url');
-    }
-  }
+  @override
+  State<NadiaHome> createState() => _NadiaHomeState();
+}
 
+class _NadiaHomeState extends State<NadiaHome> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -52,6 +45,12 @@ class NadiaHome extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
+          SizedBox.expand(
+            child: FittedBox(
+              fit: BoxFit.cover,
+              child: Image.asset('assets/images/bg.png'),
+            ),
+          ),
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(32, 32, 32, 40),
@@ -63,20 +62,19 @@ class NadiaHome extends StatelessWidget {
                     style: t.displayMedium!.copyWith(
                       fontSize: 34,
                       height: 0.8,
-                      color: const Color(0xFF9BA1A6),
+                      color: const Color.fromARGB(255, 97, 106, 114),
                     ),
                   ),
                   Text(
                     'you found me!',
                     style: t.displayMedium!.copyWith(
                       fontSize: 34,
-                      color: const Color(0xFF9BA1A6),
+                      color: const Color.fromARGB(255, 97, 106, 114),
                     ),
                   ),
                   const SizedBox(height: 24),
                   _ProfileCard(
-                    onFollowTap: () =>
-                        _launchURL('https://www.linkedin.com/in/nadia-lovely/'),
+                    onFollowTap: () => {}, // No-op for now
                   ),
                   const SizedBox(height: 40),
                   Text(
@@ -84,7 +82,7 @@ class NadiaHome extends StatelessWidget {
                     style: t.displayMedium!.copyWith(
                       fontSize: 30,
                       height: 0.4,
-                      color: const Color(0xFF9BA1A6),
+                      color: const Color.fromARGB(255, 97, 106, 114),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -92,7 +90,7 @@ class NadiaHome extends StatelessWidget {
                     "main quest now",
                     style: t.displayMedium!.copyWith(
                       fontSize: 30,
-                      color: const Color(0xFF9BA1A6),
+                      color: const Color.fromARGB(255, 97, 106, 114),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -230,7 +228,7 @@ class _ProfileCard extends StatelessWidget {
                       Text(
                         'Nadia Lovely - 5026231007',
                         style: t.titleLarge!.copyWith(
-                          fontSize: 19,
+                          fontSize: 21,
                           color: const Color(0xFF2F2F2F),
                           fontWeight: FontWeight.w700,
                           height: 1.0,
@@ -240,11 +238,12 @@ class _ProfileCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Information Systems Student at SI ITS',
+                        'Information Systems Student at Information System ITS',
                         style: t.bodyMedium!.copyWith(
                           color: const Color(0x8A000000),
                           height: 1.1,
                         ),
+                        
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -253,11 +252,7 @@ class _ProfileCard extends StatelessWidget {
                         children: [
                           _stat(context, Icons.person_outline_rounded, '4390'),
                           const SizedBox(width: 14),
-                          _stat(
-                            context,
-                            Icons.chat_bubble_outline_rounded,
-                            '48',
-                          ),
+                          _stat(context, Icons.chat_bubble_outline_rounded, '48'),
                           const Spacer(),
                           _FollowButton(onTap: onFollowTap),
                         ],
@@ -301,7 +296,9 @@ class _FollowButton extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return Material(
       color: Colors.white,
-      shape: const StadiumBorder(side: BorderSide(color: Color(0x1A000000))),
+      shape: const StadiumBorder(
+        side: BorderSide(color: Color(0x1A000000)), // abu ~10% opacity
+      ),
       elevation: 2, // efek 3D halus
       shadowColor: const Color(0x33000000),
       child: InkWell(
@@ -312,10 +309,7 @@ class _FollowButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                'Follow',
-                style: t.labelLarge!.copyWith(fontWeight: FontWeight.w600),
-              ),
+              Text('Follow', style: t.labelLarge!.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(width: 6),
               const Icon(Icons.add, size: 18),
             ],
@@ -345,10 +339,10 @@ class _QuestItem extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Glass(
-          borderRadius: 10,
+          borderRadius: 14,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          opacity: 0.1,
-          strokeOpacity: 0.9,
+          opacity: 0.18,
+          strokeOpacity: 0.35,
           child: Text(
             '$index',
             style: t.titleLarge!.copyWith(fontWeight: FontWeight.w800),
@@ -359,14 +353,8 @@ class _QuestItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: GoogleFonts.poppins(
-                  textStyle: t.titleLarge,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
+              Text(title, style: t.titleLarge),
+              const SizedBox(height: 8),
               Text(body, style: t.bodyLarge!.copyWith(color: Colors.black54)),
             ],
           ),
